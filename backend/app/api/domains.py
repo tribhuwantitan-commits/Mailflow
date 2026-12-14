@@ -91,13 +91,20 @@ def domain_error(exc: DomainError) -> APIError:
 
 
 def dns_records(domain: Domain) -> list[DnsRecord]:
-    """Render the three Easy DKIM CNAMEs SES generated for this domain."""
+    """Render the three Easy DKIM CNAMEs SES generated for this domain.
+
+    SES assigns each identity a hosted zone (``SigningHostedZone``) and it varies
+    by Region and even between identities, so the stored value is used when we
+    have one. The legacy constant is only a fallback for rows created before that
+    value was captured.
+    """
     tokens = domain.dkim_tokens or []
+    zone = domain.dkim_hosted_zone or "dkim.amazonses.com"
     return [
         DnsRecord(
             type="CNAME",
             name=f"{token}._domainkey.{domain.domain}",
-            value=f"{token}.dkim.amazonses.com",
+            value=f"{token}.{zone}",
         )
         for token in tokens
     ]

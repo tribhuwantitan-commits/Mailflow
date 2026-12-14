@@ -62,6 +62,9 @@ class Domain(Base):
     dkim_tokens: Mapped[list | None] = mapped_column(
         JSON().with_variant(JSONB(), "postgresql"), nullable=True
     )
+    #: DKIM hosted zone returned by SES for this identity (``SigningHostedZone``).
+    #: CNAME targets must use it instead of a hardcoded ``dkim.amazonses.com``.
+    dkim_hosted_zone: Mapped[str | None] = mapped_column(String(255), nullable=True)
     #: Last verification attempt result, for the dashboard's "why is this failing".
     last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_error: Mapped[str | None] = mapped_column(String(500))
