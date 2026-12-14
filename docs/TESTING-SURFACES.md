@@ -73,7 +73,36 @@ Aapke laptop ka browser kaafi hai.
 
 ---
 
-## 3. Kisi bhi box par 30 second mein demo: `scripts/demo-local.sh`
+## 3. Apne PC par ek command: `view.py` / `START.ps1`
+
+**Windows par** (repo root mein, PowerShell):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\START.ps1
+```
+
+**Linux/macOS par** (ya Windows par seedha python se):
+
+```bash
+backend/.venv/bin/python view.py          # Linux/macOS
+backend\.venv\Scripts\python.exe view.py  # Windows
+```
+
+Link khud print hota hai: `http://127.0.0.1:8000/dashboard`
+
+| `view.py` kya karta hai | Kyun |
+|---|---|
+| SQLite demo DB banata hai `.demo/` mein | kuch bhi chhoota nahi |
+| Asli routes se tenant seed karta hai | tenant waise hi banta hai jaise customer banata hai |
+| **Cookie khud lagata hai** (proxy) | login page abhi nahi hai, warna 401 dikhta |
+| `127.0.0.1` par serve karta hai | internet par khulta nahi |
+| `Ctrl+C` par sab band | kuch peeche nahi chhootta |
+
+> Pehle aapko DevTools khol kar cookie copy karni padti thi. `view.py` wo hata deta hai.
+
+---
+
+## 4. Kisi bhi box par: `scripts/demo-local.sh`
 
 Agar aap sirf ye dekhna chahte hain ki dashboard chal raha hai ya nahi — RDP nahi,
 Postgres nahi, koi setup nahi:
@@ -111,7 +140,7 @@ Flags: `DEMO_PORT=8080`, `DEMO_DIR=/tmp/x`, `DEMO_FRESH=1` (purana DB mita do).
 
 ---
 
-## 4. Android — app ke roop mein chalao, sirf smoke test ke liye
+## 5. Android — app ke roop mein chalao, sirf smoke test ke liye
 
 Server chalti haalat mein Android browser se `http://<server-ip>:8000/dashboard`
 khul sakta hai. Par ye **screen chhoti hai, aur port khula hai** — do dikkatein.
@@ -134,7 +163,7 @@ liye phone galat jagah hai — 8 GB server bhi kaafi nahi, phone to bilkul nahi.
 
 ---
 
-## 5. altare.gg — nahi. (Ye pehle tay ho chuka hai)
+## 6. altare.gg — nahi. (Ye pehle tay ho chuka hai)
 
 | Wajah | Detail |
 |---|---|
@@ -150,7 +179,7 @@ na khula jaaye.
 
 ---
 
-## 6. labs.2z2.top — sunne mein theek, par pehle 4 sawaal
+## 7. labs.2z2.top — sunne mein theek, par pehle 4 sawaal
 
 Ye aapka apna panel lagta hai. Agar hai, to ye **sabse accha option** ho sakta hai —
 RDP ka poora jhanjhat khatam. Par deploy karne se pehle ye chaar cheezein pata karni
@@ -173,7 +202,7 @@ ho jaayega.
 
 ---
 
-## 7. Jo sirf server par ho sakta hai (aur isliye RDP ka koi vikalp nahi)
+## 8. Jo sirf server par ho sakta hai (aur isliye RDP ka koi vikalp nahi)
 
 Ye chaar cheezein kisi bhi doosre surface par test nahi ho sakti. Inke liye server
 chahiye — par ye **ek hi baar** ka kaam hai, roz ka nahi:
@@ -190,7 +219,7 @@ par sirf ye chaar cheezein, ek baar, dhyan se.
 
 ---
 
-## 8. Practical sequence — kis din kya
+## 9. Practical sequence — kis din kya
 
 | # | Kahan | Kaam | RDP chahiye? |
 |---|---|---|---|
@@ -208,7 +237,7 @@ Din bhar ka kaam laptop par. RDP par **mahine mein 2–3 baar**, 10 minute.
 
 ---
 
-## 9. Ek line ka jawab
+## 10. Ek line ka jawab
 
 **Tests GitHub Actions par, code Codespaces par, deploy RDP par, demo `scripts/demo-local.sh` se — aur bina kisi box ke Android par bhi.**
 
