@@ -74,13 +74,13 @@ def port_busy(port: int) -> bool:
         return probe.connect_ex(("127.0.0.1", port)) == 0
 
 
-def find_interpreter() -> Path:
+def find_interpreter() -> Path | None:
     """The venv's python, whatever the platform calls it."""
     for relative in ("Scripts/python.exe", "bin/python"):
         candidate = BACKEND / ".venv" / relative
         if candidate.exists():
             return candidate
-    return Path("")
+    return None
 
 
 def main() -> int:
@@ -110,7 +110,7 @@ def main() -> int:
         )
 
     interpreter = find_interpreter()
-    if not interpreter:
+    if interpreter is None:
         fail(
             "no virtual environment in backend/.venv",
             "Create it once:\n"
