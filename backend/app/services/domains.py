@@ -79,6 +79,9 @@ class IdentityState:
     verified: bool
     dkim_tokens: tuple[str, ...] = ()
     error: str | None = None
+    #: DKIM hosted zone SES assigned to this identity (e.g. ``dkim.ap-south-1.amazonses.com``).
+    #: AWS: "varies by Region and can differ between identities" — never hardcode it.
+    signing_hosted_zone: str | None = None
 
 
 class DomainVerifier(Protocol):
@@ -187,6 +190,7 @@ def register(
         domain=domain,
         status="verified" if state.verified else "pending",
         dkim_tokens=list(state.dkim_tokens) or None,
+        dkim_hosted_zone=state.signing_hosted_zone,
         last_checked_at=datetime.now(UTC),
         last_error=state.error,
         verified_at=datetime.now(UTC) if state.verified else None,
@@ -211,6 +215,8 @@ def refresh(db: Session, *, row: Domain, verifier: DomainVerifier) -> Domain:
     row.last_error = state.error
     if state.dkim_tokens:
         row.dkim_tokens = list(state.dkim_tokens)
+    if state.signing_hosted_zone:
+        row.dkim_hosted_zone = state.signing_hosted_zone
     if state.verified:
         row.status = "verified"
         row.verified_at = row.verified_at or datetime.now(UTC)

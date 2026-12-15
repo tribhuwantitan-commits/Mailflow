@@ -24,6 +24,38 @@ from app.services.domains import DomainError, IdentityState
 logger = logging.getLogger("mailflow.providers.ses_identities")
 
 
+def _dkim_tokens(response: dict[str, Any]) -> tuple[str, ...]:
+    """Extract the three Easy DKIM tokens SES returns for a domain identity.
+
+    The boto3 ``sesv2`` API returns ``DkimAttributes.Tokens`` as a flat list of
+    strings, e.g. ``["abc123._domainkey.example.com...", ...]``. A dict-shaped
+    entry is still tolerated here (older/other SDK shapes) so a response format
+    change can never turn a domain add into a 500.
+    """
+    raw = (response.get("DkimAttributes") or {}).get("Tokens") or ()
+
+    if isinstance(raw, dict):
+        raw = raw.get("tokens") or raw.get("Tokens") or (raw,)
+
+    tokens: list[str] = []
+    for entry in raw:
+        if isinstance(entry, str):
+            token = entry
+        elif isinstance(entry, dict):
+            token = str(entry.get("Token") or "")
+        else:
+            token = ""
+        if token:
+            tokens.append(token)
+    return tuple(tokens)
+
+
+def _signing_hosted_zone(response: dict[str, Any]) -> str | None:
+    """Return ``SigningHostedZone`` when SES reports one, else ``None``."""
+    zone = (response.get("DkimAttributes") or {}).get("SigningHostedZone")
+    return str(zone) if zone else None
+
+
 class SESIdentityVerifier:
     """The real :class:`app.services.domains.DomainVerifier`."""
 
@@ -58,15 +90,11 @@ class SESIdentityVerifier:
                 "Could not reach the mail provider. Try again in a moment.",
             ) from exc
 
-        tokens = tuple(
-            attribute.get("Token", "")
-            for attribute in response.get("DkimAttributes", {}).get("Tokens", [])
-            if attribute.get("Token")
-        )
         return IdentityState(
             exists=True,
             verified=bool(response.get("VerifiedForSendingStatus")),
-            dkim_tokens=tokens,
+            dkim_tokens=_dkim_tokens(response),
+            signing_hosted_zone=_signing_hosted_zone(response),
         )
 
     def check(self, domain: str) -> IdentityState:
@@ -86,11 +114,8 @@ class SESIdentityVerifier:
         return IdentityState(
             exists=True,
             verified=bool(response.get("VerifiedForSendingStatus")),
-            dkim_tokens=tuple(
-                attribute.get("Token", "")
-                for attribute in response.get("DkimAttributes", {}).get("Tokens", [])
-                if attribute.get("Token")
-            ),
+            dkim_tokens=_dkim_tokens(response),
+            signing_hosted_zone=_signing_hosted_zone(response),
         )
 
     def remove(self, domain: str) -> None:

@@ -34,4 +34,6 @@ Desktop.ini
 *.zip
 !deploy/*.zip
 docs/VERSION.txt
+
+# Local demo database and logs from view.py / demo-local.sh
 .demo/
